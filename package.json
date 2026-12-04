@@ -1,0 +1,16 @@
+{
+  "name": "ai-property-ops",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:logs": "docker compose logs -f",
+    "dev:core": "pnpm --filter @ai-ops/core dev",
+    "dev:web": "pnpm --filter @ai-ops/web dev",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
