@@ -1,0 +1,9 @@
+{
+  "name": "@ai-ops/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Next.js web app placeholder - to be initialized in Dashboard phase'",
+    "typecheck": "echo 'ok'"
+  }
+}
