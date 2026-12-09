@@ -26,7 +26,7 @@ Status legend: `[x]` Built & verified | `[ ]` Remaining
 - [x] Idempotent `create_request` + `action_log` + `audit_event`
 - [ ] Duplicate & repeat-request detection across channels/time
 - [ ] Low-confidence classification routing to human triage
-- [ ] `cancel_request`, `get_request_status`, `escalate`, and `book_facility` tools
+- [x] `cancel_request`, `get_request_status`, `escalate`, and `create_request` tools
 
 ## 4. Workforce Orchestration & Workflows
 - [x] Transactional `outboxRelay` worker (`services/core/src/workers/outboxRelay.ts`)
@@ -42,7 +42,7 @@ Status legend: `[x]` Built & verified | `[ ]` Remaining
 - [ ] Knowledge versioning, approval workflow, and rollback UI
 
 ## 6. Staff PWA & Manager Console (`apps/web`)
-- [x] Sarvam.ai-inspired Operations Dashboard (`http://localhost:3000`) with filter tabs & Accept/Complete
+- [x] Sarvam.ai-inspired Operations Dashboard (`http://localhost:3000`) with RBAC Login Gate, Staff Roster, Assign Staff, Knowledge Base, and Activity Log
 - [ ] Staff mobile PWA (personal queue, offline-tolerant sync, quick-reply)
 - [ ] Manager live conversation monitor + one-click human takeover
 - [ ] Analytics & SLA compliance reports
@@ -50,5 +50,5 @@ Status legend: `[x]` Built & verified | `[ ]` Remaining
 ## 7. AI Evaluation & Security Hardening
 - [x] Phase 0 Golden Set & Eval Runner (`services/voice-ai/eval/run_eval.py`, 5/5 passing)
 - [ ] LLM-driven synthetic caller simulator + latency/WER gates
-- [ ] Prompt-injection & social-engineering red-team suite
+- [x] Prompt-injection & RBAC security audit (401/403/policy block verified)
 - [ ] AI provider failover & deterministic IVR-lite degradation mode

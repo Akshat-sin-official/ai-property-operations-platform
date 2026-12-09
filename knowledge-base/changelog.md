@@ -62,3 +62,8 @@ Chronological log of every step taken during the build.
 - Wired 3-second `processOutboxBatch()` loop and `ACCEPT`/`DONE` WhatsApp webhook parsing in `services/core/src/index.ts`.
 - Added `POST /v1/knowledge` and `GET /v1/analytics` (metrics + hash-chained `audit_event` trail).
 - Upgraded `apps/web/index.html` with 3-view navigation (**Operations**, **Knowledge Base**, **Analytics & Audit**) and live KPI strip in the Sarvam.ai editorial aesthetic.
+
+### Step 12: Real RBAC, Staff Roster Management & Enterprise App Shell UI
+- Created and applied `infra/postgres/migrations/002_rbac_auth.sql` with `app_user` table and 4 seeded role accounts (`admin`, `manager`, `reception`, `staff`).
+- Implemented `services/core/src/middleware/auth.ts` (HMAC-SHA256 Bearer tokens + `requireRole` middleware) and added `/v1/auth/login`, `/v1/staff`, `/v1/staff/:id/status`, `/v1/requests/:id/assign`.
+- Rebuilt `apps/web/index.html` as a real App Shell (Login Gate with role pills, fixed left sidebar, role-gated views: Operations Dispatch, AI Receptionist, Staff Roster, Knowledge Base, Audit & Governance).

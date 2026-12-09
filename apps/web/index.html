@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Property Operations — Sovereign Hospitality Intelligence</title>
+  <title>AI Property Operations — Enterprise Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,232 +24,415 @@
       --mono: 'JetBrains Mono', monospace;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-    .topbar { border-bottom: 1px solid var(--border); background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 20; }
-    .topbar-inner { max-width: 1220px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(217, 93, 36, 0.15); }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-feature-settings: "cv02","cv03","cv04","cv11"; -webkit-font-smoothing: antialiased; height: 100vh; overflow: hidden; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 93, 36, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 93, 36, 0); }
+    }
+
+    /* Login Gate */
+    #loginScreen {
+      height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle at 20% 20%, #F3EFE6 0%, #FAF8F5 60%);
+    }
+    .login-card {
+      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px; box-shadow: 0 20px 50px rgba(20,20,19,0.08);
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .login-card h1 { font-family: var(--serif); font-size: 38px; font-weight: 400; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .login-card p { margin: 0 0 22px; color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
+    .role-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .role-pill {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .role-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(217,93,36,0.08); }
+    .role-pill:active { transform: scale(0.98); }
+
+    /* App Shell */
+    #appShell { display: none; height: 100vh; grid-template-columns: 248px 1fr; }
+    #appShell.active { display: grid; animation: fadeUp 0.25s ease-out; }
+    .sidebar { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: pulseDot 2.4s infinite; }
     .brand-title { font-family: var(--serif); font-size: 24px; letter-spacing: -0.01em; }
-    .nav-tabs { display: flex; gap: 6px; }
-    .nav-tab { padding: 7px 14px; border-radius: 999px; border: 1px solid transparent; background: transparent; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
-    .nav-tab.active { background: var(--ink); color: #fff; }
-    .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill { font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
-    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #A8A29E; }
-    .pill.ok .dot { background: #16A34A; }
-    .pill.err .dot { background: var(--danger); }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+      border-radius: 9px; border: none; background: transparent; font-family: var(--sans);
+      font-size: 13.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; text-align: left;
+      margin-bottom: 4px; transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--bg); color: var(--ink); transform: translateX(2px); }
+    .nav-item.active { background: var(--ink); color: #fff; box-shadow: 0 2px 8px rgba(20,20,19,0.12); }
+    .user-box { border-top: 1px solid var(--border); padding-top: 14px; font-size: 12.5px; }
+    .user-role { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); font-family: var(--mono); font-size: 11px; text-transform: uppercase; margin-top: 4px; }
 
-    .container { max-width: 1220px; margin: 0 auto; padding: 28px 24px 64px; }
-    .hero { margin-bottom: 24px; }
-    .hero h1 { font-family: var(--serif); font-size: 44px; font-weight: 400; line-height: 1.08; margin: 0 0 8px; letter-spacing: -0.02em; }
-    .hero p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .topbar { border-bottom: 1px solid var(--border); background: var(--surface); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .content { flex: 1; overflow-y: auto; padding: 24px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
-    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
-    .kpi-val { font-family: var(--serif); font-size: 34px; margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20,20,19,0.04); }
+    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kpi-val { font-family: var(--serif); font-size: 32px; margin-top: 4px; letter-spacing: -0.02em; }
 
-    .grid { display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start; }
-    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(20,20,19,0.02); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .card-title { font-family: var(--serif); font-size: 26px; margin: 0; font-weight: 400; letter-spacing: -0.01em; }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.03); }
-    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
-    .card-title { font-family: var(--serif); font-size: 24px; margin: 0; font-weight: 400; }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 13.5px;
+      margin-bottom: 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(217,93,36,0.12); }
 
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
-    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; margin-bottom: 14px; outline: none; }
-    input:focus, textarea:focus { border-color: var(--accent); background: var(--surface); }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--ink); cursor: pointer; font-family: var(--sans); }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn { padding: 11px 14px; border-radius: 8px; border: none; font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn {
+      padding: 10px 16px; border-radius: 9px; border: none; font-family: var(--sans);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(20,20,19,0.1); }
+    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-voice { background: var(--teal); color: #fff; }
-    .btn-voice.recording { background: var(--danger); }
-
-    .reply-box { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.55; display: none; }
-    .reply-box.p0 { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; }
-
-    .tabs { display: flex; gap: 6px; }
-    .tab { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--ink-muted); cursor: pointer; }
-    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-voice.recording { background: var(--danger); animation: pulseDot 1.2s infinite; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th { text-align: left; padding: 10px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); border-bottom: 1px solid var(--border); }
+    th { text-align: left; padding: 10px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); border-bottom: 1px solid var(--border); }
     td { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 500; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: var(--mono); font-size: 11px; }
     .P0 { background: #FEE2E2; color: #B91C1C; }
     .P1 { background: #FFEDD5; color: #C2410C; }
     .P2 { background: #E0F2FE; color: #0369A1; }
-    .P3 { background: #F3F4F6; color: #374151; }
-
-    .act-btn { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--ink); }
+    .act-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    .act-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+    .act-btn:active { transform: scale(0.97); }
     .act-btn.done { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active { display: block; animation: fadeUp 0.22s ease-out; }
+    .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); display: inline-flex; align-items: center; gap: 6px; }
+    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #16A34A; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-dot"></div>
-        <span class="brand-title">AI Property Ops</span>
-        <span class="pill">Grand Pilot Hotel</span>
+  <!-- LOGIN GATE -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>AI Property Ops</h1>
+      <p>Sign in to Grand Pilot Hotel Operations Console</p>
+      <div class="role-pills">
+        <button class="role-pill" onclick="quickLogin('admin@grandpilot.in')">Admin<br/><span style="font-weight:400;color:var(--ink-muted)">Full access</span></button>
+        <button class="role-pill" onclick="quickLogin('manager@grandpilot.in')">Duty Manager<br/><span style="font-weight:400;color:var(--ink-muted)">Ops + Staff</span></button>
+        <button class="role-pill" onclick="quickLogin('reception@grandpilot.in')">Reception<br/><span style="font-weight:400;color:var(--ink-muted)">AI + Dispatch</span></button>
+        <button class="role-pill" onclick="quickLogin('ramesh@grandpilot.in')">Staff<br/><span style="font-weight:400;color:var(--ink-muted)">Queue only</span></button>
       </div>
-      <div class="nav-tabs">
-        <button class="nav-tab active" onclick="switchView('ops', this)">Operations</button>
-        <button class="nav-tab" onclick="switchView('kb', this)">Knowledge Base</button>
-        <button class="nav-tab" onclick="switchView('audit', this)">Analytics &amp; Audit</button>
-      </div>
-      <div class="pill-row">
-        <span id="corePill" class="pill"><span class="dot"></span>Core API</span>
-        <span id="voicePill" class="pill"><span class="dot"></span>Voice AI (Sarvam)</span>
-        <a href="http://localhost:8080" target="_blank" class="pill">Temporal UI ↗</a>
-      </div>
+      <label>Email</label>
+      <input id="loginEmail" value="admin@grandpilot.in" />
+      <label>Password</label>
+      <input id="loginPass" type="password" value="pilot123" />
+      <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">Sign In</button>
+      <div id="loginErr" style="color:var(--danger);font-size:12.5px;margin-top:10px;"></div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="hero">
-      <h1>Every guest request, reliably resolved.</h1>
-      <p>Hinglish &amp; English AI reception wired into a deterministic policy engine, Postgres RLS, and staff dispatch.</p>
-    </section>
+  <!-- ENTERPRISE APP SHELL -->
+  <div id="appShell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand"><div class="brand-dot"></div><span class="brand-title">AI Property Ops</span></div>
+        <button class="nav-item active" data-view="ops" onclick="switchView('ops', this)">Operations Dispatch</button>
+        <button class="nav-item" data-view="ai" data-roles="admin,manager,reception" onclick="switchView('ai', this)">AI Receptionist</button>
+        <button class="nav-item" data-view="staff" data-roles="admin,manager,reception" onclick="switchView('staff', this)">Staff Roster</button>
+        <button class="nav-item" data-view="kb" data-roles="admin,manager" onclick="switchView('kb', this)">Knowledge Base</button>
+        <button class="nav-item" data-view="audit" data-roles="admin,manager" onclick="switchView('audit', this)">Audit &amp; Governance</button>
+      </div>
+      <div class="user-box">
+        <div id="userName" style="font-weight:600;">-</div>
+        <div id="userRole" class="user-role">-</div>
+        <button class="act-btn" style="width:100%;margin-top:10px;" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
 
-    <section class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Total Requests</div><div id="kTotal" class="kpi-val">-</div></div>
-      <div class="kpi"><div class="kpi-label">Open Queue</div><div id="kOpen" class="kpi-val">-</div></div>
-      <div class="kpi"><div class="kpi-label">P0 Critical</div><div id="kP0" class="kpi-val" style="color:var(--danger);">-</div></div>
-      <div class="kpi"><div class="kpi-label">Completed</div><div id="kDone" class="kpi-val" style="color:var(--teal);">-</div></div>
-      <div class="kpi"><div class="kpi-label">Active Staff</div><div id="kStaff" class="kpi-val">-</div></div>
-    </section>
+    <div class="main-area">
+      <header class="topbar">
+        <div style="font-weight:600;font-size:14px;">Grand Pilot Hotel · <span style="color:var(--ink-muted);font-weight:400;">Front Desk &amp; Operations</span></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill"><span class="dot"></span>System Online</span>
+          <span class="pill"><span class="dot"></span>AI Reception Ready</span>
+        </div>
+      </header>
 
-    <!-- VIEW 1: OPERATIONS -->
-    <div id="view-ops" class="view active">
-      <div class="grid">
-        <section class="card">
-          <div class="card-header"><h2 class="card-title">AI Receptionist</h2></div>
-          <label for="room">Room / Location</label>
-          <input id="room" value="305" placeholder="e.g. 305" />
-          <label for="utterance">Guest Utterance</label>
-          <textarea id="utterance" rows="3" placeholder="Speak or type in Hinglish / English..."></textarea>
-          <div class="chips">
-            <button class="chip" onclick="fillSample('305','Bhaiya room 305 mein do extra towel bhej dena')">Room 305 Towels</button>
-            <button class="chip" onclick="fillSample('412','Room 412 ka AC cooling nahi kar raha')">Room 412 AC</button>
-            <button class="chip" onclick="fillSample('204','Jaldi aao room 204 mein aag lagi hai!')">P0 Fire</button>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="sendTurn()">Send Request</button>
-            <button id="micBtn" class="btn btn-voice" onclick="toggleMic()">🎤 Speak (Sarvam)</button>
-          </div>
-          <div id="aiReply" class="reply-box"></div>
+      <div class="content">
+        <section class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Total Requests</div><div id="kTotal" class="kpi-val">-</div></div>
+          <div class="kpi"><div class="kpi-label">Needs Attention</div><div id="kOpen" class="kpi-val">-</div></div>
+          <div class="kpi"><div class="kpi-label">Emergencies</div><div id="kP0" class="kpi-val" style="color:var(--danger);">-</div></div>
+          <div class="kpi"><div class="kpi-label">Resolved Today</div><div id="kDone" class="kpi-val" style="color:var(--teal);">-</div></div>
+          <div class="kpi"><div class="kpi-label">Staff On Duty</div><div id="kStaff" class="kpi-val">-</div></div>
         </section>
 
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Operations Queue</h2>
-            <div class="tabs">
-              <button class="tab active" onclick="setFilter('all', this)">All</button>
-              <button class="tab" onclick="setFilter('P0', this)">P0</button>
-              <button class="tab" onclick="setFilter('open', this)">Open</button>
-              <button class="tab" onclick="setFilter('completed', this)">Completed</button>
+        <!-- VIEW: OPERATIONS DISPATCH -->
+        <div id="view-ops" class="view active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Guest Requests</h2>
+              <button class="act-btn" onclick="loadAll()">Refresh</button>
+            </div>
+            <table>
+              <thead><tr><th>Urgency</th><th>Department</th><th>Room</th><th>Guest Request</th><th>Status</th><th>Assign / Actions</th></tr></thead>
+              <tbody id="reqBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW: AI RECEPTIONIST -->
+        <div id="view-ai" class="view">
+          <div class="card" style="max-width:560px;">
+            <div class="card-header"><h2 class="card-title">AI Receptionist (Sarvam 105B + Voice)</h2></div>
+            <label>Room / Location</label>
+            <input id="room" value="305" />
+            <label>Guest Utterance</label>
+            <textarea id="utterance" rows="3" placeholder="Bhaiya room 305 mein do extra towel bhej dena"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button class="btn btn-primary" onclick="sendTurn()">Send Request</button>
+              <button id="micBtn" class="btn btn-voice" onclick="toggleMic()">🎤 Speak (Sarvam)</button>
+            </div>
+            <div id="aiReply" style="margin-top:14px;padding:12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:none;font-size:13.5px;"></div>
+          </div>
+        </div>
+
+        <!-- VIEW: STAFF ROSTER -->
+        <div id="view-staff" class="view">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;align-items:start;">
+            <div class="card" id="addStaffCard">
+              <div class="card-header"><h2 class="card-title">Add Staff Member</h2></div>
+              <label>Full Name</label><input id="stName" placeholder="e.g. Amit Patel" />
+              <label>Department</label>
+              <select id="stDept"><option value="housekeeping">housekeeping</option><option value="maintenance">maintenance</option><option value="room_service">room_service</option><option value="security">security</option></select>
+              <label>WhatsApp Phone</label><input id="stPhone" placeholder="919876543210" />
+              <button class="btn btn-primary" style="width:100%;" onclick="addStaff()">Add Staff</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Property Staff Roster</h2></div>
+              <table>
+                <thead><tr><th>Name</th><th>Department</th><th>Phone</th><th>Status</th><th>Toggle</th></tr></thead>
+                <tbody id="staffBody"></tbody>
+              </table>
             </div>
           </div>
-          <table>
-            <thead><tr><th>Priority</th><th>Category</th><th>Room</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="reqBody"><tr><td colspan="6" style="color:var(--ink-muted);">Loading...</td></tr></tbody>
-          </table>
-        </section>
-      </div>
-    </div>
+        </div>
 
-    <!-- VIEW 2: KNOWLEDGE BASE -->
-    <div id="view-kb" class="view">
-      <div class="grid">
-        <section class="card">
-          <div class="card-header"><h2 class="card-title">Add Verified Fact</h2></div>
-          <label>Kind</label>
-          <select id="kbKind"><option value="fact">Property Fact</option><option value="policy">Policy</option><option value="emergency">Emergency (Human Validated)</option></select>
-          <label>Title</label>
-          <input id="kbTitle" placeholder="e.g. Breakfast Hours" />
-          <label>Content</label>
-          <textarea id="kbContent" rows="3" placeholder="e.g. Breakfast is served 7:00 AM to 10:30 AM at the Courtyard Restaurant."></textarea>
-          <button class="btn btn-primary" onclick="saveKnowledge()" style="width:100%;">Save &amp; Approve Fact</button>
-        </section>
-        <section class="card">
-          <div class="card-header"><h2 class="card-title">Search Verified Knowledge</h2></div>
-          <div style="display:flex; gap:10px; margin-bottom:14px;">
-            <input id="kbSearch" placeholder="Search facts (e.g. Breakfast)..." style="margin:0;" />
-            <button class="btn btn-primary" onclick="searchKnowledge()" style="width:auto;">Search</button>
+        <!-- VIEW: KNOWLEDGE BASE -->
+        <div id="view-kb" class="view">
+          <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Add Verified Fact</h2></div>
+              <label>Kind</label><select id="kbKind"><option value="fact">Property Fact</option><option value="policy">Policy</option><option value="emergency">Emergency (Human Validated)</option></select>
+              <label>Title</label><input id="kbTitle" placeholder="e.g. Breakfast Hours" />
+              <label>Content</label><textarea id="kbContent" rows="3"></textarea>
+              <button class="btn btn-primary" style="width:100%;" onclick="saveKnowledge()">Save &amp; Approve</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Search Verified Knowledge</h2></div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <input id="kbSearch" placeholder="Search..." style="margin:0;" />
+                <button class="btn btn-primary" onclick="searchKnowledge()">Search</button>
+              </div>
+              <div id="kbResults" style="font-size:13.5px;color:var(--ink-muted);">Enter a keyword to search.</div>
+            </div>
           </div>
-          <div id="kbResults" style="font-size:14px; color:var(--ink-muted);">Enter a keyword to query verified property records.</div>
-        </section>
+        </div>
+
+        <!-- VIEW: AUDIT & GOVERNANCE -->
+        <div id="view-audit" class="view">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Property Activity Log</h2></div>
+            <table>
+              <thead><tr><th>Who</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
-
-    <!-- VIEW 3: ANALYTICS & AUDIT -->
-    <div id="view-audit" class="view">
-      <section class="card">
-        <div class="card-header"><h2 class="card-title">Immutable Hash-Chained Audit Log</h2></div>
-        <table>
-          <thead><tr><th>Actor</th><th>Action</th><th>Subject</th><th>SHA-256 Hash</th><th>Time</th></tr></thead>
-          <tbody id="auditBody"><tr><td colspan="5" style="color:var(--ink-muted);">Loading audit trail...</td></tr></tbody>
-        </table>
-      </section>
-    </div>
-  </main>
+  </div>
 
   <script>
     const CORE = "http://localhost:4000";
     const VOICE = "http://localhost:8000";
     const PROPERTY_ID = "22222222-2222-2222-2222-222222222222";
-    let allRequests = [];
-    let currentFilter = "all";
+    let token = localStorage.getItem("aiops_token") || "";
+    let currentUser = JSON.parse(localStorage.getItem("aiops_user") || "null");
+
+    function quickLogin(email) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPass").value = "pilot123";
+      doLogin();
+    }
+
+    async function doLogin() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPass").value;
+      const res = await fetch(`${CORE}/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById("loginErr").textContent = data.error || "Login failed"; return; }
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem("aiops_token", token);
+      localStorage.setItem("aiops_user", JSON.stringify(currentUser));
+      enterApp();
+    }
+
+    function logout() {
+      localStorage.removeItem("aiops_token");
+      localStorage.removeItem("aiops_user");
+      location.reload();
+    }
+
+    function enterApp() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+      document.getElementById("userName").textContent = currentUser.name;
+      document.getElementById("userRole").textContent = currentUser.role;
+      document.querySelectorAll(".nav-item[data-roles]").forEach(btn => {
+        const roles = btn.dataset.roles.split(",");
+        btn.style.display = roles.includes(currentUser.role) ? "flex" : "none";
+      });
+      if (!["admin", "manager"].includes(currentUser.role)) {
+        document.getElementById("addStaffCard").style.display = "none";
+      }
+      loadAll();
+    }
 
     function switchView(name, btn) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + name).classList.add("active");
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(t => t.classList.remove("active"));
       btn.classList.add("active");
-      if (name === "audit") loadAnalytics();
     }
 
-    function fillSample(room, text) {
-      document.getElementById("room").value = room;
-      document.getElementById("utterance").value = text;
+    async function loadAll() {
+      const [reqs, analytics, staff] = await Promise.all([
+        fetch(`${CORE}/v1/requests`).then(r => r.json()),
+        fetch(`${CORE}/v1/analytics`).then(r => r.json()),
+        fetch(`${CORE}/v1/staff`).then(r => r.json())
+      ]);
+      document.getElementById("kTotal").textContent = analytics.metrics.total;
+      document.getElementById("kOpen").textContent = analytics.metrics.open;
+      document.getElementById("kP0").textContent = analytics.metrics.p0;
+      document.getElementById("kDone").textContent = analytics.metrics.completed;
+      document.getElementById("kStaff").textContent = analytics.metrics.staff_count;
+
+      const priorityLabel = { P0: "Emergency", P1: "Urgent", P2: "Normal", P3: "Low" };
+      const deptLabel = {
+        housekeeping: "Housekeeping", room_service: "Room Service", maintenance: "Maintenance",
+        security: "Security", medical_emergency: "Medical", assistance: "Assistance", other: "General"
+      };
+      const staffOptions = (staff.staff || []).map(s => `<option value="${s.id}">${s.name} (${s.department})</option>`).join("");
+
+      document.getElementById("reqBody").innerHTML = (reqs.requests || []).map(r => `
+        <tr>
+          <td><span class="badge ${r.priority}">${priorityLabel[r.priority] || r.priority}</span></td>
+          <td>${deptLabel[r.category] || r.category}</td>
+          <td style="font-weight:600;">Room ${r.location_text || "-"}</td>
+          <td>${r.description}</td>
+          <td style="text-transform:capitalize;">${r.status.replace("_", " ")}</td>
+          <td style="display:flex;gap:6px;align-items:center;">
+            <select onchange="if(this.value) assignStaff('${r.id}', this.value)" style="margin:0;padding:4px 8px;font-size:12px;width:auto;">
+              <option value="">Assign staff...</option>
+              ${staffOptions}
+            </select>
+            <button class="act-btn" onclick="updateReq('${r.id}','accept')">Accept</button>
+            <button class="act-btn done" onclick="updateReq('${r.id}','complete')">Done</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("staffBody").innerHTML = (staff.staff || []).map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.department}</td>
+          <td style="font-family:var(--mono);">${s.phone}</td>
+          <td>${s.status}</td>
+          <td>
+            <button class="act-btn" onclick="toggleStaff('${s.id}','${s.status === "available" ? "off_shift" : "available"}')">
+              Set ${s.status === "available" ? "Off Shift" : "Available"}
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("auditBody").innerHTML = (analytics.audit || []).map(a => `
+        <tr>
+          <td><strong>${a.actor === "ai_agent" || a.actor === "ai_agent_emergency" ? "AI Receptionist" : a.actor}</strong></td>
+          <td>${a.action.replace(".", " ")}</td>
+          <td style="color:var(--ink-muted);">Ticket #${a.subject.split(":")[1]?.slice(0,6).toUpperCase() || a.subject}</td>
+          <td>${new Date(a.ts).toLocaleTimeString()}</td>
+        </tr>
+      `).join("");
     }
 
-    async function checkHealth() {
-      const setPill = (id, ok) => { document.getElementById(id).className = "pill " + (ok ? "ok" : "err"); };
-      try { const c = await fetch(`${CORE}/health`).then(r => r.json()); setPill("corePill", c.status === "ok"); } catch { setPill("corePill", false); }
-      try { const v = await fetch(`${VOICE}/health`).then(r => r.json()); setPill("voicePill", v.status === "ok"); } catch { setPill("voicePill", false); }
+    async function assignStaff(requestId, employeeId) {
+      const res = await fetch(`${CORE}/v1/requests/${requestId}/assign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ employeeId })
+      });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); alert(e.error || "Only managers/reception can assign"); }
+      loadAll();
     }
 
-    async function loadAnalytics() {
-      try {
-        const data = await fetch(`${CORE}/v1/analytics`).then(r => r.json());
-        document.getElementById("kTotal").textContent = data.metrics.total;
-        document.getElementById("kOpen").textContent = data.metrics.open;
-        document.getElementById("kP0").textContent = data.metrics.p0;
-        document.getElementById("kDone").textContent = data.metrics.completed;
-        document.getElementById("kStaff").textContent = data.metrics.staff_count;
-        document.getElementById("auditBody").innerHTML = (data.audit || []).map(a => `
-          <tr>
-            <td>${a.actor}</td>
-            <td style="font-family:var(--mono);font-size:12px;">${a.action}</td>
-            <td style="font-family:var(--mono);font-size:12px;">${a.subject}</td>
-            <td style="font-family:var(--mono);font-size:11px;color:var(--ink-muted);">${a.hash.slice(0,16)}...</td>
-            <td>${new Date(a.ts).toLocaleTimeString()}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5">No audit events yet.</td></tr>`;
-      } catch {}
+    async function updateReq(id, action) {
+      await fetch(`${CORE}/v1/requests/${id}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ propertyId: PROPERTY_ID, actor: currentUser.email })
+      });
+      loadAll();
+    }
+
+    async function addStaff() {
+      const name = document.getElementById("stName").value.trim();
+      const department = document.getElementById("stDept").value;
+      const phone = document.getElementById("stPhone").value.trim();
+      if (!name || !phone) return;
+      const res = await fetch(`${CORE}/v1/staff`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name, department, phone })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to add staff");
+        return;
+      }
+      document.getElementById("stName").value = "";
+      document.getElementById("stPhone").value = "";
+      loadAll();
+    }
+
+    async function toggleStaff(id, status) {
+      await fetch(`${CORE}/v1/staff/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      loadAll();
     }
 
     async function sendTurn() {
@@ -258,73 +441,15 @@
       const room = document.getElementById("room").value.trim();
       const replyEl = document.getElementById("aiReply");
       replyEl.style.display = "block";
-      replyEl.className = "reply-box";
-      replyEl.textContent = "Processing with Sarvam AI & Policy Engine...";
-      try {
-        const res = await fetch(`${VOICE}/v1/turn`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ property_id: PROPERTY_ID, session_id: "web-" + Date.now(), utterance, location_hint: room || "unknown" })
-        });
-        const data = await res.json();
-        if (data.emergency_detected) replyEl.classList.add("p0");
-        replyEl.innerHTML = `<strong>${data.emergency_detected ? "🚨 P0 EMERGENCY (" + data.emergency_type + ")" : "AI Receptionist"}</strong><br/>${data.reply_text}`;
-        loadRequests();
-        loadAnalytics();
-      } catch (err) {
-        replyEl.classList.add("p0");
-        replyEl.textContent = "Error reaching Voice AI: " + err.message;
-      }
-    }
-
-    function setFilter(f, btn) {
-      currentFilter = f;
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      renderRequests();
-    }
-
-    async function loadRequests() {
-      const data = await fetch(`${CORE}/v1/requests`).then(r => r.json());
-      allRequests = data.requests || [];
-      renderRequests();
-    }
-
-    function renderRequests() {
-      const tbody = document.getElementById("reqBody");
-      const filtered = allRequests.filter(r => {
-        if (currentFilter === "P0") return r.priority === "P0";
-        if (currentFilter === "open") return r.status !== "completed" && r.status !== "closed";
-        if (currentFilter === "completed") return r.status === "completed" || r.status === "closed";
-        return true;
-      });
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--ink-muted);">No matching requests.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = filtered.map(r => `
-        <tr>
-          <td><span class="badge ${r.priority}">${r.priority}</span></td>
-          <td>${r.category}</td>
-          <td style="font-family:var(--mono);">${r.location_text || "-"}</td>
-          <td>${r.description}</td>
-          <td>${r.status}</td>
-          <td style="display:flex; gap:6px;">
-            <button class="act-btn" onclick="updateReq('${r.id}','accept')">Accept</button>
-            <button class="act-btn done" onclick="updateReq('${r.id}','complete')">Complete</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    async function updateReq(id, action) {
-      await fetch(`${CORE}/v1/requests/${id}/${action}`, {
+      replyEl.textContent = "Processing...";
+      const res = await fetch(`${VOICE}/v1/turn`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ propertyId: PROPERTY_ID, actor: "staff_dashboard" })
+        body: JSON.stringify({ property_id: PROPERTY_ID, session_id: "web-" + Date.now(), utterance, location_hint: room || "unknown" })
       });
-      loadRequests();
-      loadAnalytics();
+      const data = await res.json();
+      replyEl.innerHTML = `<strong>${data.emergency_detected ? "🚨 P0 EMERGENCY" : "AI Receptionist"}</strong><br/>${data.reply_text}`;
+      loadAll();
     }
 
     async function saveKnowledge() {
@@ -350,57 +475,37 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ propertyId: PROPERTY_ID, query })
       }).then(r => r.json());
-      const box = document.getElementById("kbResults");
-      if (!data.facts.length) { box.textContent = "No verified facts found."; return; }
-      box.innerHTML = data.facts.map(f => `
-        <div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg);">
-          <strong>${f.title}</strong> <span class="badge P2">${f.kind}</span><br/>
-          <span style="color:var(--ink-muted);">${f.content}</span>
+      document.getElementById("kbResults").innerHTML = (data.facts || []).map(f => `
+        <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+          <strong>${f.title}</strong> <span class="badge P2">${f.kind}</span><br/>${f.content}
         </div>
-      `).join("");
+      `).join("") || "No verified facts found.";
     }
 
-    let mediaRecorder = null;
-    let audioChunks = [];
+    let mediaRecorder = null; let audioChunks = [];
     async function toggleMic() {
       const btn = document.getElementById("micBtn");
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        btn.textContent = "🎤 Speak (Sarvam)";
-        btn.classList.remove("recording");
-        return;
-      }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); btn.textContent = "🎤 Speak (Sarvam)"; btn.classList.remove("recording"); return; }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioChunks = [];
-      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = []; mediaRecorder = new MediaRecorder(stream);
       mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
       mediaRecorder.onstop = async () => {
-        const blob = new Blob(audioChunks, { type: "audio/webm" });
         const fd = new FormData();
-        fd.append("property_id", PROPERTY_ID);
-        fd.append("session_id", "voice-" + Date.now());
+        fd.append("property_id", PROPERTY_ID); fd.append("session_id", "voice-" + Date.now());
         fd.append("location_hint", document.getElementById("room").value || "unknown");
-        fd.append("audio", blob, "mic.webm");
-        const replyEl = document.getElementById("aiReply");
-        replyEl.style.display = "block";
-        replyEl.className = "reply-box";
-        replyEl.textContent = "Transcribing & processing...";
+        fd.append("audio", new Blob(audioChunks, { type: "audio/webm" }), "mic.webm");
         const res = await fetch(`${VOICE}/v1/voice/turn`, { method: "POST", body: fd });
         const data = await res.json();
-        if (data.emergency_detected) replyEl.classList.add("p0");
+        const replyEl = document.getElementById("aiReply");
+        replyEl.style.display = "block";
         replyEl.innerHTML = `<strong>You:</strong> ${data.transcript}<br/><strong>AI:</strong> ${data.reply_text}`;
         if (data.audio_base64) new Audio("data:audio/wav;base64," + data.audio_base64).play();
-        loadRequests();
-        loadAnalytics();
+        loadAll();
       };
-      mediaRecorder.start();
-      btn.textContent = "⏹ Stop & Send";
-      btn.classList.add("recording");
+      mediaRecorder.start(); btn.textContent = "⏹ Stop & Send"; btn.classList.add("recording");
     }
 
-    checkHealth();
-    loadRequests();
-    loadAnalytics();
+    if (token && currentUser) enterApp();
   </script>
 </body>
 </html>

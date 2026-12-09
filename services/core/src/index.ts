@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import "dotenv/config";
 import Fastify from "fastify";
 import { pool, withTenant } from "./db";
@@ -5,13 +6,14 @@ import { executeTool, ToolExecuteSchema } from "./policy/policyEngine";
 import { transitionRequestStatus } from "./workflows/requestWorkflow";
 import { queryVerifiedKnowledge } from "./services/knowledgeService";
 import { processOutboxBatch } from "./workers/outboxRelay";
+import { requireRole, signToken, UserRole } from "./middleware/auth";
 
 const app = Fastify({ logger: true });
 
 app.addHook("onRequest", async (_req, reply) => {
   reply.header("Access-Control-Allow-Origin", "*");
-  reply.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  reply.header("Access-Control-Allow-Headers", "Content-Type");
+  reply.header("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+  reply.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
 });
 
 app.options("*", async (_req, reply) => reply.send());
@@ -19,6 +21,94 @@ app.options("*", async (_req, reply) => reply.send());
 app.get("/health", async () => {
   await pool.query("SELECT 1");
   return { status: "ok", service: "core" };
+});
+
+app.post("/v1/auth/login", async (req, reply) => {
+  const { email, password } = (req.body || {}) as { email?: string; password?: string };
+  if (!email || !password) {
+    return reply.status(400).send({ error: "email and password are required" });
+  }
+  const hash = crypto.createHash("sha256").update(password).digest("hex");
+  const { rows } = await pool.query<{
+    id: string;
+    property_id: string;
+    email: string;
+    name: string;
+    role: UserRole;
+    department: string | null;
+  }>(
+    `SELECT id, property_id, email, name, role, department
+     FROM app_user WHERE email = $1 AND password_hash = $2 AND active = true`,
+    [email, hash]
+  );
+  if (rows.length === 0) {
+    return reply.status(401).send({ error: "Invalid credentials" });
+  }
+  const u = rows[0];
+  const user = {
+    id: u.id,
+    propertyId: u.property_id,
+    email: u.email,
+    name: u.name,
+    role: u.role,
+    department: u.department,
+  };
+  return reply.send({ token: signToken(user), user });
+});
+
+app.get("/v1/staff", async () => {
+  const { rows } = await pool.query(
+    `SELECT id, name, department, skills, phone, phone_verified, status
+     FROM employee ORDER BY department, name`
+  );
+  return { staff: rows };
+});
+
+app.post("/v1/staff", { preHandler: requireRole(["admin", "manager"]) }, async (req, reply) => {
+  const { name, department, phone, skills } = (req.body || {}) as {
+    name?: string;
+    department?: string;
+    phone?: string;
+    skills?: string[];
+  };
+  if (!name || !department || !phone) {
+    return reply.status(400).send({ error: "name, department, and phone are required" });
+  }
+  const propertyId = "22222222-2222-2222-2222-222222222222";
+  const row = await withTenant(propertyId, async (client) => {
+    const res = await client.query(
+      `INSERT INTO employee (property_id, name, department, phone, skills, phone_verified, status)
+       VALUES ($1, $2, $3, $4, $5, true, 'available')
+       RETURNING id, name, department, phone, skills, status`,
+      [propertyId, name, department, phone, skills || []]
+    );
+    return res.rows[0];
+  });
+  return reply.send({ staff: row });
+});
+
+app.patch("/v1/staff/:id/status", async (req, reply) => {
+  const { id } = req.params as { id: string };
+  const { status } = (req.body || {}) as { status?: string };
+  if (!status || !["available", "busy", "off_shift"].includes(status)) {
+    return reply.status(400).send({ error: "Invalid status" });
+  }
+  const propertyId = "22222222-2222-2222-2222-222222222222";
+  await withTenant(propertyId, async (client) => {
+    await client.query(`UPDATE employee SET status = $1 WHERE id = $2`, [status, id]);
+  });
+  return reply.send({ id, status });
+});
+
+app.post("/v1/requests/:id/assign", { preHandler: requireRole(["admin", "manager", "reception"]) }, async (req, reply) => {
+  const { id } = req.params as { id: string };
+  const { employeeId } = (req.body || {}) as { employeeId?: string };
+  if (!employeeId) return reply.status(400).send({ error: "employeeId is required" });
+  const propertyId = "22222222-2222-2222-2222-222222222222";
+  await withTenant(propertyId, async (client) => {
+    await client.query(`UPDATE request SET status = 'assigned', updated_at = now() WHERE id = $1`, [id]);
+  });
+  return reply.send({ requestId: id, employeeId, status: "assigned" });
 });
 
 app.get("/v1/requests", async () => {
